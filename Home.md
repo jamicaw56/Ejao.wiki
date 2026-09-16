@@ -19,9 +19,9 @@ Get the APK: GitHub → **Actions** tab → latest build → download `ejao.apk`
 3. **Profile → Proxification Rules**: set the default action to that proxy (covers all apps / all hosts). Add `192.168.49.0/24` as **Direct** so the panel stays reachable.
 4. Connect to the hotspot, then start Proxifier — TCP and UDP now flow through the phone.
 
-Full steps: [PC-Client](https://github.com/mjoohos23/Ejao/wiki/PC-Client).
+Full steps: [PC-Client](https://github.com/Hushayo/Ejao/wiki/PC-Client).
 
-**Legacy SOCKS4 clients:** Ejao also serves SOCKS4/SOCKS4a on port `1081`. Plain SOCKS4 can't resolve hostnames remotely, so you **must enable the client's SOCKS4a (remote hostname resolving) extension** or it fails with `could not resolve a hostname through SOCKS 4 proxy server`. Details + Proxifier steps: [PC-Client → SOCKS4 / SOCKS4a](https://github.com/mjoohos23/Ejao/wiki/PC-Client#option-3--socks4--socks4a-legacy-clients-tcp-only).
+**Legacy SOCKS4 clients:** Ejao also serves SOCKS4/SOCKS4a on port `1081`. Plain SOCKS4 can't resolve hostnames remotely, so you **must enable the client's SOCKS4a (remote hostname resolving) extension** or it fails with `could not resolve a hostname through SOCKS 4 proxy server`. Details + Proxifier steps: [PC-Client → SOCKS4 / SOCKS4a](https://github.com/Hushayo/Ejao/wiki/PC-Client#option-3--socks4--socks4a-legacy-clients-tcp-only).
 
 ## Config file (phone)
 
@@ -160,7 +160,7 @@ Tap CHECK FOR UPDATES
 
 Opt-in, anonymous. Sent only if you agree: device model, Android version, app version, proxy success/errors, and a 30-minute heartbeat while the app is open. Events are **batched** into a readable text log shipped to the collector every 10 minutes (or on demand), so the dashboard stays bounded. Never SSID, password, IPs or personal data. Disable anytime via `telemetry_enabled=false` in config.txt.
 
-See the [Telemetry dashboard](https://github.com/mjoohos23/Ejao/wiki/Telemetry) page for what the collector's web view looks like.
+See the [Telemetry dashboard](https://github.com/Hushayo/Ejao/wiki/Telemetry) page for what the collector's web view looks like.
 
 ## Troubleshooting
 
@@ -187,9 +187,9 @@ count it as tethering — even if you're not on an unlimited data plan.
 
 ## Pages
 
-- [Noob-Guide](https://github.com/mjoohos23/Ejao/wiki/Noob-Guide) — every term explained like you're 5 (real-world examples)
-- [PC-Client](https://github.com/mjoohos23/Ejao/wiki/PC-Client) — Proxifier / SOCKS5, systemwide TCP+UDP
-- [Windows-Connect](https://github.com/mjoohos23/Ejao/wiki/Windows-Connect) — simple built-in HTTP proxy method (TCP only, no UDP)
-- [Keep-Alive](https://github.com/mjoohos23/Ejao/wiki/Keep-Alive) — battery savers / autostart
-- [Features](https://github.com/mjoohos23/Ejao/wiki/Features) — full feature reference table
-- [Telemetry](https://github.com/mjoohos23/Ejao/wiki/Telemetry) — what the collector dashboard looks like
+- [Noob-Guide](https://github.com/Hushayo/Ejao/wiki/Noob-Guide) — every term explained like you're 5 (real-world examples)
+- [PC-Client](https://github.com/Hushayo/Ejao/wiki/PC-Client) — Proxifier / SOCKS5, systemwide TCP+UDP
+- [Windows-Connect](https://github.com/Hushayo/Ejao/wiki/Windows-Connect) — simple built-in HTTP proxy method (TCP only, no UDP)
+- [Keep-Alive](https://github.com/Hushayo/Ejao/wiki/Keep-Alive) — battery savers / autostart
+- [Features](https://github.com/Hushayo/Ejao/wiki/Features) — full feature reference table
+- [Telemetry](https://github.com/Hushayo/Ejao/wiki/Telemetry) — what the collector dashboard looks like

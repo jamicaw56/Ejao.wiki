@@ -96,7 +96,7 @@ has no SOCKS5 support.
 Windows Settings → Network & internet → Proxy → Manual proxy:
 - Address `192.168.49.1`, Port `8282`, HTTP
 - ⚠️ TCP only: browsers yes, games / Discord voice / UDP apps **no**
-- Full guide with screenshots: [Windows-Connect](https://github.com/mjoohos23/Ejao/wiki/Windows-Connect)
+- Full guide with screenshots: [Windows-Connect](https://github.com/Hushayo/Ejao/wiki/Windows-Connect)
 
 ## Why a SOCKS5 client (not a plain system proxy)?
 

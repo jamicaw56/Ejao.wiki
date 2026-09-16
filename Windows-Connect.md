@@ -17,7 +17,7 @@ general app HTTP(S) traffic.
 
 If you need UDP too, use a SOCKS5 client like **Proxifier** pointed at the
 phone's SOCKS5 address `192.168.49.1:1080` (with UDP enabled) — see
-[PC-Client](https://github.com/mjoohos23/Ejao/wiki/PC-Client).
+[PC-Client](https://github.com/Hushayo/Ejao/wiki/PC-Client).
 
 ## Steps
 
