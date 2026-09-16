@@ -1,6 +1,6 @@
 # Telemetry dashboard
 
-The telemetry collector (`collector_url`, default `https://sacram-telemetry.synacnipo.workers.dev`) ships a small web dashboard showing proxy health from your phone(s): tunnels, CONNECT requests, heartbeats, and P2P group drops.
+The telemetry collector (`collector_url`, default `https://ejao-telemetry.ejao.workers.dev`) ships a small web dashboard showing proxy health from your phone(s): tunnels, CONNECT requests, heartbeats, and P2P group drops.
 
 ![Telemetry dashboard](TelemetrySite.png)
 

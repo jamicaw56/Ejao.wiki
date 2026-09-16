@@ -4,10 +4,10 @@ The phone must keep running the proxy in the background, but battery savers
 and ROMs aggressively kill apps. Do these once after installing:
 
 1. **Battery optimization** → not optimized
-   - Android Settings → Apps → Sacram → Battery → "Not optimized"
+   - Android Settings → Apps → Ejao → Battery → "Not optimized"
    - Or in the app: Misc tab → **REQUEST BATTERY EXEMPTION**
 2. **Autostart** — allow the app to auto-start
-   - Android Settings → Apps → Sacram → Autostart → enable
+   - Android Settings → Apps → Ejao → Autostart → enable
    - Or in the app: Misc tab → **AUTOSTART SETTINGS**
    - If the button doesn't open the right page, find it manually (menu name
      varies by brand: "Autostart", "Startup manager", "Background apps")
@@ -26,5 +26,5 @@ The Misc tab also has a **CHECK FOR UPDATES** button. Tapping it compares
 your installed version against the latest GitHub release; if a newer one exists
 it downloads the APK in the background and opens the system installer for a
 one-tap install. Your proxy auto-resumes after updating. See
-[Home → Updating](https://github.com/SynacNipo/Sacram/wiki/Home#updating-in-app)
+[Home → Updating](https://github.com/mjoohos23/Ejao/wiki/Home#updating-in-app)
 for the full flow.

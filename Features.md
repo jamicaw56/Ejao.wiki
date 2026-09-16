@@ -1,6 +1,6 @@
-# Sacram — Feature Reference
+# Ejao — Feature Reference
 
-Every user-facing and system feature shipped in the Sacram Android app. The app
+Every user-facing and system feature shipped in the Ejao Android app. The app
 turns a spare Android phone into a **WiFi Direct hotspot + proxy** so a PC/device
 can reach the internet through the phone's mobile-data connection (TCP, and UDP
 via SOCKS5).
@@ -23,7 +23,7 @@ Status legend: ✅ Stable · 🟡 Refined/validated · ⏸️ Paused/experimenta
 | 8 | Auto mode (SOCKS5 + HTTP) | Proxy | Default mode runs the SOCKS5 and HTTP proxies together so any client can use whichever it supports. | ✅ |
 | 9 | SOCKS5 proxy (TCP + UDP) | Proxy | RFC 1928 server: `CONNECT` (TCP) + `UDP ASSOCIATE`, default port **1080**. | ✅ |
 | 10 | SOCKS5 UDP ASSOCIATE | Proxy | UDP relay for SOCKS5 clients; sessions capped at **1024** with a **300s** sweep. | ✅ Validated end-to-end (use a SOCKS5 client like Proxifier with UDP enabled). Advanced use only — for users who know what they're doing |
-| 10b | SOCKS4 / SOCKS4a backward compatibility | Proxy | `Socks4Server` (TCP `CONNECT` only) so legacy SOCKS4 clients work; also supports SOCKS4a hostnames. Runs in **every** mode (SOCKS5 / HTTP / Hybrid) on its own port (default **1081**, configurable via `socks4_port`). Uses the same cellular egress + DNS logic as SOCKS5. BIND is rejected. **Note for users:** plain SOCKS4 cannot resolve hostnames remotely — the client must enable the **SOCKS4a (remote hostname resolving)** extension or connections fail with `could not resolve a hostname through SOCKS 4 proxy server` (a SOCKS4 protocol limitation, not a bug). See [PC-Client → SOCKS4 / SOCKS4a](https://github.com/SynacNipo/Sacram/wiki/PC-Client#socks4--socks4a-legacy-clients). | ✅ New |
+| 10b | SOCKS4 / SOCKS4a backward compatibility | Proxy | `Socks4Server` (TCP `CONNECT` only) so legacy SOCKS4 clients work; also supports SOCKS4a hostnames. Runs in **every** mode (SOCKS5 / HTTP / Hybrid) on its own port (default **1081**, configurable via `socks4_port`). Uses the same cellular egress + DNS logic as SOCKS5. BIND is rejected. **Note for users:** plain SOCKS4 cannot resolve hostnames remotely — the client must enable the **SOCKS4a (remote hostname resolving)** extension or connections fail with `could not resolve a hostname through SOCKS 4 proxy server` (a SOCKS4 protocol limitation, not a bug). See [PC-Client → SOCKS4 / SOCKS4a](https://github.com/mjoohos23/Ejao/wiki/PC-Client#option-3--socks4--socks4a-legacy-clients-tcp-only). | ✅ New |
 | 11 | HTTP proxy (plain + CONNECT) | Proxy | RFC-style HTTP proxy: absolute-form requests + `CONNECT` tunnels (HTTPS), default port **8282**. | ✅ |
 | 12 | HTTP chunked / Content-Length | Proxy | Handles `Transfer-Encoding: chunked` and `Content-Length` responses; forces close-delimited bodies closed so pages don't hang. | ✅ |
 | 13 | HTTP connection pooling | Proxy | Reuses upstream sockets per host (pool max 48, idle 60s) to cut connect overhead. | ✅ |
@@ -45,7 +45,7 @@ Status legend: ✅ Stable · 🟡 Refined/validated · ⏸️ Paused/experimenta
 | 29 | Watchdog (AlarmManager) | Reliability | `WatchdogReceiver` pings every **60s** and restarts the service if `shouldRun` is still true. | ✅ |
 | 30 | Battery-exemption shortcut | Reliability | Deep-link to request ignoring battery optimizations. | ✅ |
 | 31 | Autostart settings shortcut | Reliability | OEM-specific intents (Honor/Huawei/Xiaomi) to enable autostart. | ✅ |
-| 32 | Config: three-tier persistence | Config | Stored in app-private dir, an `Android/data/...` mirror, **and** `Documents/Sacram/config.txt` via MediaStore so it survives uninstall/reinstall. | ✅ |
+| 32 | Config: three-tier persistence | Config | Stored in app-private dir, an `Android/data/...` mirror, **and** `Documents/Ejao/config.txt` via MediaStore so it survives uninstall/reinstall. | ✅ |
 | 33 | Live config reload (FileObserver) | Config | Editing the external config file triggers an immediate restart to apply changes. | ✅ |
 | 34 | UI autosave | Config | Settings auto-save ~1.2s after the last edit to `config.txt`. | ✅ |
 | 35 | Configurable ports | Config | SOCKS5 port (default 1080), SOCKS4 port (default 1081, `socks4_port`), HTTP port (default 8282), panel port (default 8283). | ✅ |
@@ -57,7 +57,7 @@ Status legend: ✅ Stable · 🟡 Refined/validated · ⏸️ Paused/experimenta
 | 41 | Easter egg | UX | 7 quick taps on the status text shows a hidden message. | ✅ |
 | 42 | Anonymous telemetry (batched) | Privacy | Opt-in: device/model/Android/version, proxy events, connection health (ports, bytes, latency, status) — never the domains you visit. No SSID/password/IP/full URLs. Events accumulate into a text batch flushed to the collector every 10 min, or immediately when the dashboard requests a realtime snapshot. | ✅ |
 | 43 | Configurable keep-alive ping | Privacy | Pings a URL on an interval (min 15s) to keep the OS from idling the connection; default `google generate_204`. | ✅ |
-| 44 | CI-only signed release | Build | GitHub Actions builds `assembleRelease`, auto-increments the semver tag, signs with the CI keystore, publishes `sacram.apk` + SHA256. | ✅ |
+| 44 | CI-only signed release | Build | GitHub Actions builds `assembleRelease`, auto-increments the semver tag, signs with the CI keystore, publishes `ejao.apk` + SHA256. | ✅ |
 | 45 | Build gating (`[Trigger]`/`[DEBUG]`) | Build | Plain commits are skipped; `[Trigger]` builds+publishes, `[DEBUG]` builds only. | ✅ |
 
 ---

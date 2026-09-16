@@ -41,7 +41,7 @@ works out of the box.
 
 ## Option 3 — SOCKS4 / SOCKS4a (legacy clients, TCP only)
 
-If your client can only speak SOCKS4 (no SOCKS5), Sacram runs a SOCKS4 server
+If your client can only speak SOCKS4 (no SOCKS5), Ejao runs a SOCKS4 server
 on its own port — default **1081** (configurable via `socks4_port`). It is
 TCP `CONNECT` only (no BIND, no UDP) and uses the **same** cellular egress and
 DNS resolution as the SOCKS5 server, so it routes over the phone's data
@@ -49,7 +49,7 @@ connection identically.
 
 > ⚠️ **You must enable the SOCKS4a extension (remote hostname resolving).**
 >
-> This is **not a Sacram bug** — it is a hard limitation of the SOCKS4 protocol
+> This is **not a Ejao bug** — it is a hard limitation of the SOCKS4 protocol
 > itself. Plain SOCKS4 has **no field for a hostname**: the *client* is expected
 > to resolve the target to an IP before contacting the proxy. When you run the
 > Proxifier "Check" and see:
@@ -65,7 +65,7 @@ connection identically.
 > way to ask the proxy to do the lookup.
 >
 > **Fix:** tick **SOCKS 4a** in the client so it sends the hostname to the proxy
-> and lets **Sacram resolve it on the phone's cellular network**. In Proxifier:
+> and lets **Ejao resolve it on the phone's cellular network**. In Proxifier:
 > *Profile → Proxy Servers → Add → Protocol `SOCKS 4` → tick **SOCKS 4a
 > extension (remote hostname resolving)***. With it on, Test 2 passes:
 >
@@ -96,7 +96,7 @@ has no SOCKS5 support.
 Windows Settings → Network & internet → Proxy → Manual proxy:
 - Address `192.168.49.1`, Port `8282`, HTTP
 - ⚠️ TCP only: browsers yes, games / Discord voice / UDP apps **no**
-- Full guide with screenshots: [Windows-Connect](https://github.com/SynacNipo/Sacram/wiki/Windows-Connect)
+- Full guide with screenshots: [Windows-Connect](https://github.com/mjoohos23/Ejao/wiki/Windows-Connect)
 
 ## Why a SOCKS5 client (not a plain system proxy)?
 
