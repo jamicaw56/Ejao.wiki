@@ -59,7 +59,6 @@ No jargon, promise.
 | **GitHub Actions / CI** | A robot that builds the app automatically whenever you push code | A factory that auto-starts production when you send the blueprints |
 | **Release / APK** | The final installable file | The finished product off the factory line |
 | **Wiki** | The project's manual | The instruction booklet that comes with a product |
-| **Telemetry** | Anonymous usage info the app sends back to the developer | The "how did you use this?" survey card — optional, no name on it |
 
 ---
 

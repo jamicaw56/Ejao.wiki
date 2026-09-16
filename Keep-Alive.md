@@ -5,10 +5,10 @@ and ROMs aggressively kill apps. Do these once after installing:
 
 1. **Battery optimization** → not optimized
    - Android Settings → Apps → Ejao → Battery → "Not optimized"
-   - Or in the app: Misc tab → **REQUEST BATTERY EXEMPTION**
+   - Or in the app: Keep-Alive tab → **REQUEST BATTERY EXEMPTION**
 2. **Autostart** — allow the app to auto-start
    - Android Settings → Apps → Ejao → Autostart → enable
-   - Or in the app: Misc tab → **AUTOSTART SETTINGS**
+   - Or in the app: Keep-Alive tab → **AUTOSTART SETTINGS**
    - If the button doesn't open the right page, find it manually (menu name
      varies by brand: "Autostart", "Startup manager", "Background apps")
 3. **Lock in recent apps** — open the app, swipe recent, tap the padlock icon
@@ -22,9 +22,11 @@ it, check the notification permission is granted (Android 13+).
 
 ## Update checker
 
-The Misc tab also has a **CHECK FOR UPDATES** button. Tapping it compares
+The Keep-Alive tab also has a **CHECK FOR UPDATES** button. Tapping it compares
 your installed version against the latest GitHub release; if a newer one exists
 it downloads the APK in the background and opens the system installer for a
-one-tap install. Your proxy auto-resumes after updating. See
+one-tap install. Your proxy auto-resumes after updating. Background checks run
+every 6 hours by default (change it with the check-frequency dropdown, or set
+`update_check_interval_hours=0` in config.txt to turn them off). See
 [Home → Updating](https://github.com/Hushayo/Ejao/wiki/Home#updating-in-app)
 for the full flow.

@@ -1,13 +1,15 @@
+# Ejao
+
 Ejao turns a spare Android phone into a systemwide TCP+UDP proxy over a WiFi Direct hotspot.
 
-- **Phone side**: WiFi Direct AP (own SSID/password) + proxy running in **Auto mode** — SOCKS5 (TCP + UDP, port 1080) **and** plain HTTP (TCP only, port 8282) start together, so clients pick whichever they support (no manual switch)
-- **PC side**: join the hotspot, run a SOCKS5 client like **Proxifier** pointed at `192.168.49.1:1080` (SOCKS5, UDP enabled) or use the built-in Windows HTTP proxy at `http://192.168.49.1:8282` (TCP only) — both are available in Auto mode. UDP is validated but **advanced-only** — enable it only if you know what you're doing.
+- **Phone side**: WiFi Direct AP (own SSID/password) + proxy — SOCKS5 (TCP + UDP, port 1080) **and** plain HTTP (TCP only, port 8282) run together, plus legacy SOCKS4a (port 1081)
+- **PC side**: join the hotspot, run a SOCKS5 client like **Proxifier** pointed at `192.168.49.1:1080` (UDP enabled) or use the built-in Windows HTTP proxy at `http://192.168.49.1:8282` (TCP only)
 
-Get the APK: GitHub → **Actions** tab → latest build → download `ejao.apk`.
+Get the APK: GitHub → **Releases** → download `ejao.apk` (or update from inside the app).
 
 ## How it works (1-2-3)
 
-1. **Phone**: install, grant permissions, set a WiFi password (8-63 chars), tap **START PROXY**. The phone creates a hotspot like `DIRECT-SAEjaoAP` and runs the proxy on it in **Auto mode** (both SOCKS5 and HTTP start together).
+1. **Phone**: install, grant permissions, set a WiFi password (8-63 chars), tap **START PROXY**. The phone creates a hotspot like `DIRECT-XXEjaoAP` and runs the proxy on it.
 2. **PC**: connect to that hotspot with the shown password.
 3. **PC**: run a SOCKS5 client like **Proxifier** so EVERY program goes through the phone — TCP, UDP, DNS. A normal system proxy is NOT enough: most apps (games, UDP apps) ignore it. A SOCKS5 client intercepts all traffic (no virtual network card / TUN driver needed).
 
@@ -28,45 +30,43 @@ Full steps: [PC-Client](https://github.com/Hushayo/Ejao/wiki/PC-Client).
 Persisted on the phone:
 
 - Internal (system) copy: `/data/data/com.ejao.proxy/files/Ejao/config.txt` (app-private)
-- User-editable mirror: `Android/data/com.ejao.proxy/files/Ejao/config.txt` (visible in a file manager, no root)
+- User-editable mirror: `Android/data/com.ejao.proxy/files/Ejao/config.txt` (visible in a file manager, no root — editing it while running applies live)
 - **Uninstall-surviving copy**: `Documents/Ejao/config.txt` (public folder, kept across app reinstalls so your settings come back automatically)
 
 Note: the first two live in app-specific storage and are **wiped on uninstall**. The third copy in `Documents` is what makes your config survive a reinstall.
 
-Format (`key=value`, edited externally = auto-applied while running):
+Format (`key=value`):
 
 ```
 ssid=EjaoAP
 password=                     # 8-63 ASCII chars, required before first start
-port=1080
-band=5                       # 5 = 5 GHz (default), 2.4 = 2.4 GHz, auto = let the phone decide
+port=1080                     # SOCKS5 TCP+UDP
+band=5                        # 5 = 5 GHz (default), 2.4 = 2.4 GHz, auto = let the phone decide
 disable_band_selector=false
-proxy_mode=socks5            # legacy hint; effective mode is driven by proxy_type
-proxy_type=0                 # 0 = Auto (SOCKS5+HTTP, default), 1 = SOCKS5, 2 = HTTP, 3 = Hybrid
+proxy_mode=socks5             # legacy hint; proxy_type drives the mode
+proxy_type=0                  # 0 = SOCKS5+HTTP (only mode in the UI), 1 = SOCKS5, 2 = HTTP, 3 = Hybrid
 http_port=8282
-panel_port=8283              # defaults to http_port + 1
-telemetry_prompted=false
-telemetry_enabled=false
-collector_url=https://ejao-telemetry.ejao.workers.dev
-collector_token=
-keepalive_url=https://www.google.com/generate_204
-keepalive_interval_ms=60000
+socks4_port=1081
+panel_port=8283               # defaults to http_port + 1
+backup_panel_port=8284        # defaults to panel_port + 1
 panel_enabled=true
 require_approval_restart=false
+keepalive_url=https://www.google.com/generate_204
+keepalive_interval_ms=60000
+keep_retrying_reform=false
+auto_restart_on_wifi_return=false
 update_check_interval_hours=6
 ```
 
-`proxy_type` (optional): `0` = **Auto (SOCKS5 + HTTP, default)**, `1` = SOCKS5, `2` = HTTP, `3` = Hybrid (SOCKS5 + HTTP). The in-app picker now only offers Auto; the other values are kept for backward-compatible config files.
-
 Constraints enforced by Android:
-- SSID gets the required `DIRECT-xy` prefix automatically (e.g. `DIRECT-SAEjaoAP`)
+- SSID gets the required `DIRECT-xy` prefix automatically (e.g. `DIRECT-XXEjaoAP`)
 - Password must be **8–63 ASCII characters**
 - Port must be 1–65535
 
 ## Control panel
 
 The control panel runs on its **own dedicated port** (default **8283** = `http_port + 1`),
-served by a separate `PanelServer` with its own thread pool, so it stays responsive
+served by a separate server with its own thread pool, so it stays responsive
 even when the proxy is busy with a heavy page. Open it **directly** in a browser on
 the connected PC/device at `http://192.168.49.1:8283/` (or `http://<group-ip>:<panel_port>/`).
 
@@ -76,34 +76,39 @@ a SOCKS5 client like Proxifier (which can be set to bypass the phone subnet so
 direct access works). If your browser pushes everything through the proxy, requests
 aimed at the phone's own addresses are now **transparently forwarded** to the panel
 server, so `http://192.168.49.1:8282/` (or any self-host request) loads the panel
-automatically — there is no separate "panel moved" page anymore.
+automatically.
 
 - Live status: running state, uptime, mode, **app version**, SSID/password, group IP, client count, **panel port**
-  (the panel **auto-refreshes** every 5s via a `/api/status` poll, no manual reload)
-- **Restart proxy** button — restarts the proxy + hotspot from the panel. Off by
+  (the panel **auto-refreshes** every 2s via a `/api/status` poll, no manual reload)
+- **Restart proxy** button — restarts the proxy + hotspot from the panel. By
   default this runs **immediately** (handy when you can't reach the phone physically);
-  tick **Require approval for panel restart** in the app's Misc tab to gate it
+  tick **Require approval for panel restart** in the app's Keep-Alive tab to gate it
   behind the in-app 10s Approve/Deny prompt instead.
-- Edit keep-alive URL + interval, telemetry and panel
-  toggles — changes apply **live** (no restart needed)
+- Edit WiFi band + keep-alive URL/interval live from the browser.
 
 The panel is reachable by **anyone on the WiFi Direct network**, so only enable
-it on networks you trust. Disable it with `panel_enabled=false` in config.txt
-or via the panel's own checkbox. It does not affect normal proxy/CONNECT traffic
-— only requests aimed at the proxy's own address.
+it on networks you trust. Disable it with `panel_enabled=false` in config.txt.
+It does not affect normal proxy traffic — only requests aimed at the phone's
+own address.
 
-**Owner approval:** any settings change submitted from the panel does NOT apply
-immediately. Instead the **Ejao app shows an in-app Approve / Deny prompt**; the
-change is applied only if the owner approves within 10 seconds, otherwise the
-request is silently dropped. This stops a device on the network from reconfiguring
-the proxy (e.g. changing the hotspot password) without the owner's consent.
+**Owner approval:** when approval is required, a settings change or restart
+submitted from the panel does NOT apply immediately. Instead the **Ejao app
+shows an in-app Approve / Deny prompt**; the change is applied only if the owner
+approves within 10 seconds, otherwise the request is silently dropped. This stops
+a device on the network from reconfiguring the proxy (e.g. changing the hotspot
+password) without the owner's consent.
+
+**Backup panel:** a second tiny panel on `backup_panel_port` (default **8284**)
+survives proxy crashes and restarts — if the main proxy or panel dies but WiFi
+Direct is still up, open `http://192.168.49.1:8284/` for an emergency restart
+button.
 
 ## Keep-alive (aggressive battery savers)
 
 - Settings → Apps → Ejao → **Battery optimization: Not optimized**
 - **Autostart**: Settings → Apps → Ejao → Autostart → enable
 - Lock the app in the recent-apps list (padlock icon) so it isn't swiped away
-- Disable aggressive "Smart/Adaptive battery" modes if present; exact menu names vary by phone brand — the app's Misc tab has shortcuts
+- Disable aggressive "Smart/Adaptive battery" modes if present; exact menu names vary by phone brand — the app's Keep-Alive tab has shortcuts
 
 The app also sends a **network heartbeat** — while the proxy runs it pings
 `keepalive_url` every `keepalive_interval_ms` (default 60000) so the OS sees
@@ -130,8 +135,7 @@ Ejao can update itself — no need to hunt for the APK each time.
    release is signed with the same key and installs **in place** — your
    `config.txt` settings are kept and no uninstall is needed.
 
-First install is still via the GitHub **Releases** page (or Actions → latest
-build → `ejao.apk`); the in-app updater handles everything after that.
+First install is still via the GitHub **Releases** page; the in-app updater handles everything after that.
 
 **Flow:**
 
@@ -156,11 +160,8 @@ Tap CHECK FOR UPDATES
                                   proxy auto-resumes
 ```
 
-## Telemetry
-
-Opt-in, anonymous. Sent only if you agree: device model, Android version, app version, proxy success/errors, and a 30-minute heartbeat while the app is open. Events are **batched** into a readable text log shipped to the collector every 10 minutes (or on demand), so the dashboard stays bounded. Never SSID, password, IPs or personal data. Disable anytime via `telemetry_enabled=false` in config.txt.
-
-See the [Telemetry dashboard](https://github.com/Hushayo/Ejao/wiki/Telemetry) page for what the collector's web view looks like.
+Background checks (every 6 hours by default, configurable, `0` disables) can
+download new releases silently — installing is always your tap.
 
 ## Troubleshooting
 
@@ -182,8 +183,10 @@ count it as tethering — even if you're not on an unlimited data plan.
 
 **Why a SOCKS5 client (not a plain system proxy)?** System proxy = only apps that consciously use it (browsers). Games, UDP apps and many programs ignore it entirely. A SOCKS5 client like Proxifier catches everything — TCP, UDP and DNS.
 
-**Ports?** SOCKS5 TCP and UDP on `192.168.49.1:1080` (configurable), HTTP on `192.168.49.1:8282`, and the **control panel** on `192.168.49.1:8283` (own dedicated port, `panel_port`).
+**Ports?** SOCKS5 TCP and UDP on `192.168.49.1:1080` (configurable), HTTP on `192.168.49.1:8282`, SOCKS4a on `192.168.49.1:1081`, and the **control panel** on `192.168.49.1:8283` (own dedicated port, `panel_port`) plus the **backup panel** on `192.168.49.1:8284`.
 `192.168.49.1` is the phone's WiFi Direct gateway.
+
+**Does Ejao collect data?** No. There is no telemetry, no analytics, no account — the only network calls the app makes are your proxied traffic, the keep-alive ping, and the GitHub update check.
 
 ## Pages
 
@@ -192,4 +195,3 @@ count it as tethering — even if you're not on an unlimited data plan.
 - [Windows-Connect](https://github.com/Hushayo/Ejao/wiki/Windows-Connect) — simple built-in HTTP proxy method (TCP only, no UDP)
 - [Keep-Alive](https://github.com/Hushayo/Ejao/wiki/Keep-Alive) — battery savers / autostart
 - [Features](https://github.com/Hushayo/Ejao/wiki/Features) — full feature reference table
-- [Telemetry](https://github.com/Hushayo/Ejao/wiki/Telemetry) — what the collector dashboard looks like
