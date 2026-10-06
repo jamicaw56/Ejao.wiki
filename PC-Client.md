@@ -1,43 +1,58 @@
 # PC Client Setup
 
-The easy way to get systemwide internet (TCP **and** UDP) through the phone — no
-virtual network card / TUN driver needed.
+Systemwide internet through the phone via its SOCKS5 proxy (`192.168.49.1:1080`).
 
-**Recommended: Proxifier** — a SOCKS5 client for Windows that routes every
-program's traffic (TCP + UDP, including DNS) through the phone's SOCKS5 proxy.
-Unlike a TUN-based client it doesn't need admin or a kernel driver, and UDP
-works out of the box.
+- **Games / real UDP:** use **ProxiFyre** (Option 1). It uses a driver (Windows Packet Filter / NDISAPI) so UDP actually gets routed.
+- **Browsing / TCP-only:** **Proxifier** is fine (Option 2), but it does **not** give real UDP for games — don't rely on its UDP checkbox for gaming.
 
-> ⚠️ **UDP is for advanced users.** It's validated end-to-end, but only enable
-> the **UDP** option in Proxifier if you know what you're doing (e.g. games,
-> voice, DNS-over-UDP). Plain browsing only needs TCP.
+> ⚠️ **Ejao egress is IPv4-only.** It drops IPv6 targets (no fragmentation, no IPv6). In any client, restrict to **IPv4** and disable IPv6 on the PC WiFi adapter if UDP keeps spinning.
 
-## Option 1 — Proxifier (recommended, simple)
+## Option 1 — ProxiFyre (recommended for TCP+UDP, incl. games)
 
-### Step 1: Download
-[proxifier.com](https://www.proxifier.com/) — install the standard build
-(free 31-day trial; any SOCKS5-capable client works the same).
+Transparent TCP+UDP SOCKS5 proxifier for Windows, per-app rules. Open-source: [wiresock/proxifyre](https://github.com/wiresock/proxifyre).
 
-### Step 2: Add the phone as a SOCKS5 proxy
-1. Open Proxifier → **Profile → Proxy Servers → Add**.
-2. Set:
-   - **Address:** `192.168.49.1`
-   - **Port:** `1080`
-   - **Protocol:** `SOCKS5`
-   - Tick **UDP** (enables UDP ASSOCIATE so games/voice/DNS work)
-3. Click **OK**, then **Check** to confirm it connects, then **OK** again.
+### Step 1: Download + install
 
-### Step 3: Route all traffic through it
-1. **Profile → Proxification Rules** → select the default `Direct` rule and set
-   its **Action** to the `192.168.49.1:1080` proxy (or just set the proxy server
-   as the default for all apps).
-2. Make sure the rule covers `Any` application and `All` target hosts.
-3. Connect your PC to the phone's WiFi Direct hotspot first, then start
-   Proxifier — every program (browser, games, Discord, etc.) now goes through
-   the phone with both TCP and UDP.
+1. Get it from [ProxiFyre Releases](https://github.com/wiresock/proxifyre/releases/latest) — use the arch-matched `-setup.exe` (recommended, pulls Visual C++ + Windows Packet Filter as needed).
+2. Requirements: .NET Framework 4.7.2+ (4.8.1+ on ARM64), **run as admin**. The installer registers `ProxiFyreService` but leaves it stopped until config is valid. Packages are unsigned — verify the `.sha256` sidecar if you care.
 
-> Tip: add the phone subnet (`192.168.49.0/24`) as a **Direct** rule so you can
-> still reach the control panel at `http://192.168.49.1:8283/` without looping.
+### Step 2: Point it at the phone
+
+1. Connect the PC to the phone's WiFi Direct hotspot first.
+2. Open **ProxiFyre** from Start Menu → add a routing rule:
+   - **SOCKS5 endpoint:** `192.168.49.1:1080` (must be IPv4 literal — Ejao requirement)
+   - **Protocols:** `TCP` + `UDP`
+   - **Address families:** `IPv4` only (Ejao has no IPv6 egress)
+   - **Apps:** your game .exe, or catch-all `""` last for everything
+   - **Bypass LAN:** ON (or exclude `192.168.49.0/24` so `http://192.168.49.1:8283/` panel stays direct)
+3. Minimal `app-config.json` equivalent beside `ProxiFyre.exe`:
+   ```json
+   {
+     "bypassLan": true,
+     "proxies": [
+       {
+         "appNames": [""],
+         "socks5ProxyEndpoint": "192.168.49.1:1080",
+         "supportedProtocols": ["TCP", "UDP"],
+         "supportedAddressFamilies": ["IPv4"]
+       }
+     ]
+   }
+   ```
+4. **Validate**, then **Apply & Restart**. Header must say **Running**.
+
+Full reference: [ProxiFyre config docs](https://github.com/wiresock/proxifyre/blob/main/docs/configuration.md).
+
+## Option 2 — Proxifier (TCP-only, no real UDP for games)
+
+[proxifier.com](https://www.proxifier.com/) (paid, 31-day trial). Works for browsers / TCP apps, no admin/driver needed — but **do not expect game UDP through it**.
+
+1. **Profile → Proxy Servers → Add:**
+   - **Address:** `192.168.49.1`, **Port:** `1080`, **Protocol:** `SOCKS5`
+2. **Profile → Proxification Rules:** default `Direct` → Action `192.168.49.1:1080`, covering `Any` app / `All` hosts.
+3. Add `192.168.49.0/24` as **Direct** so the panel at `http://192.168.49.1:8283/` stays reachable.
+
+If you need UDP (games, voice, DNS-over-UDP, QUIC), use Option 1 instead.
 
 ## Option 3 — SOCKS4 / SOCKS4a (legacy clients, TCP only)
 
@@ -87,20 +102,20 @@ connection identically.
 3. Click **OK**, then **Check** — Test 2 must pass (with the extension on).
 
 ### Step 2: Route traffic
-Same as Option 1 Step 3 — point the default rule at `192.168.49.1:1081`.
-Remember: **TCP only**, no UDP. Prefer **SOCKS5 (Option 1)** unless your client
+Same as Option 2 — point the default rule at `192.168.49.1:1081`.
+Remember: **TCP only**, no UDP. Prefer **ProxiFyre (Option 1)** unless your client
 has no SOCKS5 support.
 
-## Option 2 — Manual Windows proxy (TCP only, no UDP)
+## Option 4 — Manual Windows proxy (TCP only, no UDP)
 
 Windows Settings → Network & internet → Proxy → Manual proxy:
 - Address `192.168.49.1`, Port `8282`, HTTP
 - ⚠️ TCP only: browsers yes, games / Discord voice / UDP apps **no**
 - Full guide with screenshots: [Windows-Connect](https://github.com/Hushayo/Ejao/wiki/Windows-Connect)
 
-## Why a SOCKS5 client (not a plain system proxy)?
+## Why ProxiFyre for UDP (not a plain system proxy)?
 
-Plain "system proxy" only catches apps that consciously use it. A SOCKS5 client
-like Proxifier intercepts all traffic of every program (TCP, UDP, DNS) and
-forwards it through the phone's SOCKS5 server on port `1080` — so UDP works
-without any TUN driver.
+Plain "system proxy" only catches apps that consciously use it. Games and most UDP apps ignore it entirely.
+
+- **ProxiFyre** installs a packet-filter driver, so it can transparently catch TCP **and** UDP per-app and forward it through the phone's SOCKS5 `1080` — this is what games need.
+- **Proxifier** (no driver) is fine for TCP, but does not deliver real game UDP — use Option 1 for that.

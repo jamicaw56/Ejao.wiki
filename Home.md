@@ -3,7 +3,7 @@
 Ejao turns a spare Android phone into a systemwide TCP+UDP proxy over a WiFi Direct hotspot.
 
 - **Phone side**: WiFi Direct AP (own SSID/password) + proxy — SOCKS5 (TCP + UDP, port 1080) **and** plain HTTP (TCP only, port 8282) run together, plus legacy SOCKS4a (port 1081)
-- **PC side**: join the hotspot, run a SOCKS5 client like **Proxifier** pointed at `192.168.49.1:1080` (UDP enabled) or use the built-in Windows HTTP proxy at `http://192.168.49.1:8282` (TCP only)
+- **PC side**: join the hotspot, run [ProxiFyre](https://github.com/wiresock/proxifyre) pointed at `192.168.49.1:1080` (TCP+UDP, IPv4-only) for games/real UDP, or use the built-in Windows HTTP proxy at `http://192.168.49.1:8282` (TCP only)
 
 Get the APK: GitHub → **Releases** → download `ejao.apk` (or update from inside the app).
 
@@ -11,15 +11,17 @@ Get the APK: GitHub → **Releases** → download `ejao.apk` (or update from ins
 
 1. **Phone**: install, grant permissions, set a WiFi password (8-63 chars), tap **START PROXY**. The phone creates a hotspot like `DIRECT-XXEjaoAP` and runs the proxy on it.
 2. **PC**: connect to that hotspot with the shown password.
-3. **PC**: run a SOCKS5 client like **Proxifier** so EVERY program goes through the phone — TCP, UDP, DNS. A normal system proxy is NOT enough: most apps (games, UDP apps) ignore it. A SOCKS5 client intercepts all traffic (no virtual network card / TUN driver needed).
+3. **PC**: run **ProxiFyre** so EVERY program goes through the phone — TCP, UDP, DNS. A normal system proxy is NOT enough: most apps (games, UDP apps) ignore it. ProxiFyre uses a packet-filter driver to catch UDP too (needs admin). Proxifier (no driver) only covers TCP — no real game UDP.
 
 ## PC clients
 
-### Proxifier (recommended - no driver needed)
-1. Install [Proxifier](https://www.proxifier.com/).
-2. **Profile → Proxy Servers → Add**: Address `192.168.49.1`, Port `1080`, Protocol `SOCKS5`, tick **UDP**.
-3. **Profile → Proxification Rules**: set the default action to that proxy (covers all apps / all hosts). Add `192.168.49.0/24` as **Direct** so the panel stays reachable.
-4. Connect to the hotspot, then start Proxifier — TCP and UDP now flow through the phone.
+### ProxiFyre (recommended for TCP+UDP, incl. games)
+1. Install [ProxiFyre](https://github.com/wiresock/proxifyre/releases/latest) (needs admin + Windows Packet Filter driver).
+2. Add rule: SOCKS5 `192.168.49.1:1080`, protocols `TCP`+`UDP`, address family `IPv4` only, `bypassLan: true`. **Validate → Apply & Restart** (must say Running).
+3. Bypass `192.168.49.0/24` as **Direct** so the panel at `http://192.168.49.1:8283/` stays reachable.
+4. Connect to the hotspot, then start ProxiFyre — TCP and UDP now flow through the phone.
+
+TCP-only alternative: [Proxifier](https://www.proxifier.com/) at `192.168.49.1:1080` (no driver, no real game UDP).
 
 Full steps: [PC-Client](https://github.com/Hushayo/Ejao/wiki/PC-Client).
 
@@ -72,7 +74,7 @@ the connected PC/device at `http://192.168.49.1:8283/` (or `http://<group-ip>:<p
 
 Because it is on its own port, a browser that sends *all* traffic through the proxy
 must open it directly — add the phone IP to the browser's proxy bypass list, or use
-a SOCKS5 client like Proxifier (which can be set to bypass the phone subnet so
+a SOCKS5 client (ProxiFyre / Proxifier, set to bypass the phone subnet so
 direct access works). If your browser pushes everything through the proxy, requests
 aimed at the phone's own addresses are now **transparently forwarded** to the panel
 server, so `http://192.168.49.1:8282/` (or any self-host request) loads the panel
@@ -169,7 +171,7 @@ download new releases silently — installing is always your tap.
 |---|---|
 | Pages fail on PC | Phone must show "clients connected: 1"; proxy running |
 | No internet while the SOCKS5 client runs | Phone proxy died → stop the client to recover |
-| UDP trouble | In Proxifier, make sure the proxy server has **UDP** ticked under Profile → Proxy Servers |
+| UDP trouble | Use ProxiFyre (Option 1 in PC-Client) with TCP+UDP + IPv4-only — Proxifier has no real game UDP |
 | "Device has no WiFi Direct support" | That phone/hardware can't make P2P groups |
 | Hotspot SSID changed | Phone prepends `DIRECT-xx` - that's Android's rule |
 
@@ -181,7 +183,7 @@ throttled or counts against hotspot data limits. WiFi Direct creates a peer
 network that isn't reported the same way, so the carrier can't throttle or
 count it as tethering — even if you're not on an unlimited data plan.
 
-**Why a SOCKS5 client (not a plain system proxy)?** System proxy = only apps that consciously use it (browsers). Games, UDP apps and many programs ignore it entirely. A SOCKS5 client like Proxifier catches everything — TCP, UDP and DNS.
+**Why a SOCKS5 client (not a plain system proxy)?** System proxy = only apps that consciously use it (browsers). Games, UDP apps and many programs ignore it entirely. ProxiFyre (driver-based) catches everything — TCP, UDP and DNS. Proxifier (no driver) only covers TCP — no real game UDP.
 
 **Ports?** SOCKS5 TCP and UDP on `192.168.49.1:1080` (configurable), HTTP on `192.168.49.1:8282`, SOCKS4a on `192.168.49.1:1081`, and the **control panel** on `192.168.49.1:8283` (own dedicated port, `panel_port`) plus the **backup panel** on `192.168.49.1:8284`.
 `192.168.49.1` is the phone's WiFi Direct gateway.
@@ -191,7 +193,7 @@ count it as tethering — even if you're not on an unlimited data plan.
 ## Pages
 
 - [Noob-Guide](https://github.com/Hushayo/Ejao/wiki/Noob-Guide) — every term explained like you're 5 (real-world examples)
-- [PC-Client](https://github.com/Hushayo/Ejao/wiki/PC-Client) — Proxifier / SOCKS5, systemwide TCP+UDP
+- [PC-Client](https://github.com/Hushayo/Ejao/wiki/PC-Client) — ProxiFyre / SOCKS5, systemwide TCP+UDP (Proxifier = TCP-only)
 - [Windows-Connect](https://github.com/Hushayo/Ejao/wiki/Windows-Connect) — simple built-in HTTP proxy method (TCP only, no UDP)
 - [Keep-Alive](https://github.com/Hushayo/Ejao/wiki/Keep-Alive) — battery savers / autostart
 - [Features](https://github.com/Hushayo/Ejao/wiki/Features) — full feature reference table

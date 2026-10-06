@@ -15,9 +15,9 @@ An HTTP proxy is **TCP only**. Anything that needs **UDP** will NOT work:
 ✅ **Works**: browsing the web, downloads, videos (YouTube/Netflix),
 general app HTTP(S) traffic.
 
-If you need UDP too, use a SOCKS5 client like **Proxifier** pointed at the
-phone's SOCKS5 address `192.168.49.1:1080` (with UDP enabled) — see
-[PC-Client](https://github.com/Hushayo/Ejao/wiki/PC-Client).
+If you need UDP too, use [ProxiFyre](https://github.com/wiresock/proxifyre) pointed at the
+phone's SOCKS5 address `192.168.49.1:1080` (TCP+UDP, IPv4-only) — see
+[PC-Client](https://github.com/Hushayo/Ejao/wiki/PC-Client). Proxifier has no real game UDP.
 
 ## Steps
 
