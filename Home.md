@@ -23,9 +23,9 @@ Get the APK: GitHub → **Releases** → download `ejao.apk` (or update from ins
 
 TCP-only alternative: [Proxifier](https://www.proxifier.com/) at `192.168.49.1:1080` (no driver, no real game UDP).
 
-Full steps: [PC-Client](https://github.com/Hushayo/Ejao/wiki/PC-Client).
+Full steps: [PC-Client](https://github.com/jamicaw56/Ejao/wiki/PC-Client).
 
-**Legacy SOCKS4 clients:** Ejao also serves SOCKS4/SOCKS4a on port `1081`. Plain SOCKS4 can't resolve hostnames remotely, so you **must enable the client's SOCKS4a (remote hostname resolving) extension** or it fails with `could not resolve a hostname through SOCKS 4 proxy server`. Details + Proxifier steps: [PC-Client → SOCKS4 / SOCKS4a](https://github.com/Hushayo/Ejao/wiki/PC-Client#option-3--socks4--socks4a-legacy-clients-tcp-only).
+**Legacy SOCKS4 clients:** Ejao also serves SOCKS4/SOCKS4a on port `1081`. Plain SOCKS4 can't resolve hostnames remotely, so you **must enable the client's SOCKS4a (remote hostname resolving) extension** or it fails with `could not resolve a hostname through SOCKS 4 proxy server`. Details + Proxifier steps: [PC-Client → SOCKS4 / SOCKS4a](https://github.com/jamicaw56/Ejao/wiki/PC-Client#option-3--socks4--socks4a-legacy-clients-tcp-only).
 
 ## Config file (phone)
 
@@ -192,8 +192,8 @@ count it as tethering — even if you're not on an unlimited data plan.
 
 ## Pages
 
-- [Noob-Guide](https://github.com/Hushayo/Ejao/wiki/Noob-Guide) — every term explained like you're 5 (real-world examples)
-- [PC-Client](https://github.com/Hushayo/Ejao/wiki/PC-Client) — ProxiFyre / SOCKS5, systemwide TCP+UDP (Proxifier = TCP-only)
-- [Windows-Connect](https://github.com/Hushayo/Ejao/wiki/Windows-Connect) — simple built-in HTTP proxy method (TCP only, no UDP)
-- [Keep-Alive](https://github.com/Hushayo/Ejao/wiki/Keep-Alive) — battery savers / autostart
-- [Features](https://github.com/Hushayo/Ejao/wiki/Features) — full feature reference table
+- [Noob-Guide](https://github.com/jamicaw56/Ejao/wiki/Noob-Guide) — every term explained like you're 5 (real-world examples)
+- [PC-Client](https://github.com/jamicaw56/Ejao/wiki/PC-Client) — ProxiFyre / SOCKS5, systemwide TCP+UDP (Proxifier = TCP-only)
+- [Windows-Connect](https://github.com/jamicaw56/Ejao/wiki/Windows-Connect) — simple built-in HTTP proxy method (TCP only, no UDP)
+- [Keep-Alive](https://github.com/jamicaw56/Ejao/wiki/Keep-Alive) — battery savers / autostart
+- [Features](https://github.com/jamicaw56/Ejao/wiki/Features) — full feature reference table

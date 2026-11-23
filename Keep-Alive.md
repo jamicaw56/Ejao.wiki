@@ -28,5 +28,5 @@ it downloads the APK in the background and opens the system installer for a
 one-tap install. Your proxy auto-resumes after updating. Background checks run
 every 6 hours by default (change it with the check-frequency dropdown, or set
 `update_check_interval_hours=0` in config.txt to turn them off). See
-[Home → Updating](https://github.com/Hushayo/Ejao/wiki/Home#updating-in-app)
+[Home → Updating](https://github.com/jamicaw56/Ejao/wiki/Home#updating-in-app)
 for the full flow.
